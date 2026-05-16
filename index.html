@@ -1,0 +1,907 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>الرواد للكمبيوتر</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <style>
+    :root {
+      --bg: #07111f;
+      --panel: rgba(255, 255, 255, 0.09);
+      --panel-strong: rgba(255, 255, 255, 0.14);
+      --line: rgba(255, 255, 255, 0.18);
+      --text: #f6fbff;
+      --muted: #aabbd0;
+      --cyan: #24d7ff;
+      --blue: #3485ff;
+      --green: #20e48a;
+      --rose: #ff5d8f;
+      --amber: #ffc857;
+      --shadow: 0 30px 90px rgba(0, 0, 0, 0.38);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      min-height: 100vh;
+      font-family: "Cairo", "Segoe UI", Arial, sans-serif;
+      color: var(--text);
+      background: var(--bg);
+      overflow-x: hidden;
+    }
+
+    body::before,
+    body::after {
+      content: "";
+      position: fixed;
+      inset: auto;
+      width: 38rem;
+      height: 38rem;
+      border-radius: 50%;
+      filter: blur(40px);
+      opacity: 0.42;
+      pointer-events: none;
+      z-index: -3;
+      animation: drift 13s ease-in-out infinite alternate;
+    }
+
+    body::before {
+      top: -16rem;
+      right: -13rem;
+      background: radial-gradient(circle, rgba(36, 215, 255, 0.88), transparent 66%);
+    }
+
+    body::after {
+      left: -14rem;
+      bottom: -17rem;
+      background: radial-gradient(circle, rgba(32, 228, 138, 0.65), transparent 68%);
+      animation-delay: -5s;
+    }
+
+    a {
+      color: inherit;
+    }
+
+    .loader {
+      position: fixed;
+      inset: 0;
+      z-index: 30;
+      display: grid;
+      place-items: center;
+      background: #050b14;
+      transition: opacity 600ms ease, visibility 600ms ease;
+    }
+
+    .loader.hidden {
+      opacity: 0;
+      visibility: hidden;
+    }
+
+    .loader-ring {
+      width: 82px;
+      height: 82px;
+      border-radius: 50%;
+      border: 3px solid rgba(255, 255, 255, 0.12);
+      border-top-color: var(--cyan);
+      border-left-color: var(--green);
+      box-shadow: 0 0 34px rgba(36, 215, 255, 0.55);
+      animation: spin 850ms linear infinite;
+    }
+
+    .background {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: -2;
+      overflow: hidden;
+      background:
+        linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+      background-size: 64px 64px;
+      mask-image: radial-gradient(circle at center, #000 20%, transparent 84%);
+    }
+
+    .particle {
+      position: absolute;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--cyan);
+      box-shadow: 0 0 18px currentColor;
+      opacity: 0.52;
+      animation: particleMove linear infinite;
+    }
+
+    .shell {
+      width: min(1160px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 26px 0 46px;
+    }
+
+    .hero {
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 38px 0;
+    }
+
+    .hero-card {
+      position: relative;
+      width: min(100%, 820px);
+      overflow: hidden;
+      text-align: center;
+      padding: clamp(28px, 5vw, 56px);
+      border: 1px solid var(--line);
+      border-radius: 32px;
+      background:
+        linear-gradient(145deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.055)),
+        rgba(255, 255, 255, 0.06);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      box-shadow: var(--shadow);
+      isolation: isolate;
+    }
+
+    .hero-card::before {
+      content: "";
+      position: absolute;
+      inset: -2px;
+      background: linear-gradient(120deg, transparent, rgba(36, 215, 255, 0.34), transparent, rgba(32, 228, 138, 0.28));
+      transform: translateX(-55%);
+      animation: shine 5.5s ease-in-out infinite;
+      z-index: -1;
+    }
+
+    .logo-wrap {
+      position: relative;
+      width: clamp(132px, 22vw, 188px);
+      height: clamp(132px, 22vw, 188px);
+      margin: 0 auto 28px;
+      border-radius: 50%;
+      padding: 7px;
+      background: conic-gradient(from 0deg, var(--cyan), var(--blue), var(--rose), var(--green), var(--cyan));
+      box-shadow:
+        0 0 34px rgba(36, 215, 255, 0.45),
+        0 0 72px rgba(32, 228, 138, 0.24);
+      animation: floatLogo 4.4s ease-in-out infinite, spinGlow 6s linear infinite;
+      transition: transform 280ms ease, box-shadow 280ms ease;
+    }
+
+    .logo-wrap:hover {
+      transform: translateY(-8px) scale(1.04);
+      box-shadow:
+        0 0 46px rgba(36, 215, 255, 0.68),
+        0 0 100px rgba(32, 228, 138, 0.34);
+    }
+
+    .logo-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 50%;
+      border: 5px solid rgba(7, 17, 31, 0.88);
+      display: block;
+      background: #ffffff;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      min-height: 38px;
+      padding: 8px 16px;
+      margin-bottom: 16px;
+      border-radius: 999px;
+      color: #dff8ff;
+      background: rgba(36, 215, 255, 0.1);
+      border: 1px solid rgba(36, 215, 255, 0.24);
+      box-shadow: 0 0 28px rgba(36, 215, 255, 0.12);
+      animation: revealUp 750ms ease 140ms both;
+    }
+
+    h1 {
+      font-size: clamp(2.5rem, 8vw, 5.4rem);
+      line-height: 1.05;
+      font-weight: 900;
+      letter-spacing: 0;
+      background: linear-gradient(90deg, #ffffff, var(--cyan), var(--green), #ffffff);
+      background-size: 280% auto;
+      color: transparent;
+      -webkit-background-clip: text;
+      background-clip: text;
+      animation: gradientText 4s linear infinite, revealUp 800ms ease 260ms both;
+    }
+
+    .typing {
+      min-height: 34px;
+      margin: 18px auto 12px;
+      color: #d8f6ff;
+      font-size: clamp(1.05rem, 3vw, 1.35rem);
+      font-weight: 800;
+      animation: revealUp 800ms ease 380ms both;
+    }
+
+    .typing::after {
+      content: "|";
+      margin-right: 4px;
+      color: var(--cyan);
+      animation: blink 800ms steps(2) infinite;
+    }
+
+    .hero-text {
+      max-width: 650px;
+      margin: 0 auto 26px;
+      color: var(--muted);
+      font-size: clamp(0.98rem, 2.4vw, 1.12rem);
+      line-height: 1.9;
+      animation: revealUp 800ms ease 500ms both;
+    }
+
+    .hero-actions,
+    .quick-links {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 13px;
+    }
+
+    .cta,
+    .premium-link {
+      position: relative;
+      overflow: hidden;
+      min-height: 56px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      border: 0;
+      border-radius: 18px;
+      text-decoration: none;
+      cursor: pointer;
+      transition: transform 260ms ease, box-shadow 260ms ease, border-color 260ms ease;
+    }
+
+    .cta {
+      padding: 0 24px;
+      color: #05101c;
+      font-weight: 900;
+      background: linear-gradient(135deg, var(--cyan), var(--green));
+      box-shadow: 0 16px 44px rgba(36, 215, 255, 0.28);
+      animation: pulseGlow 2.4s ease-in-out infinite, revealUp 800ms ease 620ms both;
+    }
+
+    .cta:hover,
+    .premium-link:hover,
+    .service-card:hover,
+    .stat-card:hover {
+      transform: translateY(-6px) scale(1.02);
+    }
+
+    .section {
+      padding: 42px 0;
+    }
+
+    .section-head {
+      text-align: center;
+      margin-bottom: 26px;
+    }
+
+    .section-head h2 {
+      font-size: clamp(1.7rem, 5vw, 2.7rem);
+      font-weight: 900;
+      margin-bottom: 10px;
+    }
+
+    .section-head p {
+      color: var(--muted);
+      line-height: 1.8;
+    }
+
+    .separator {
+      width: min(340px, 70%);
+      height: 2px;
+      margin: 18px auto 0;
+      overflow: hidden;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    .separator span {
+      display: block;
+      width: 45%;
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, transparent, var(--cyan), var(--green), transparent);
+      animation: separatorFlow 2.4s ease-in-out infinite;
+    }
+
+    .quick-links {
+      margin-top: 26px;
+    }
+
+    .premium-link {
+      width: min(100%, 238px);
+      padding: 14px 18px;
+      color: #ffffff;
+      font-weight: 900;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.22);
+    }
+
+    .premium-link i {
+      width: 44px;
+      height: 44px;
+      display: grid;
+      place-items: center;
+      border-radius: 15px;
+      font-size: 1.22rem;
+    }
+
+    .facebook i {
+      background: linear-gradient(135deg, #1877f2, #0b47a8);
+      box-shadow: 0 0 24px rgba(24, 119, 242, 0.38);
+    }
+
+    .whatsapp i {
+      background: linear-gradient(135deg, #25d366, #087d45);
+      box-shadow: 0 0 24px rgba(37, 211, 102, 0.38);
+    }
+
+    .location i {
+      background: linear-gradient(135deg, #ff6b4a, #d73561);
+      box-shadow: 0 0 24px rgba(255, 93, 143, 0.34);
+    }
+
+    .services-grid,
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 16px;
+    }
+
+    .service-card,
+    .stat-card,
+    .contact-card {
+      border: 1px solid var(--line);
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.13), rgba(255, 255, 255, 0.045));
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      box-shadow: 0 20px 54px rgba(0, 0, 0, 0.22);
+    }
+
+    .service-card {
+      min-height: 180px;
+      padding: 22px 18px;
+      border-radius: 24px;
+      transition: transform 260ms ease, border-color 260ms ease, box-shadow 260ms ease;
+      animation: floatCard 5s ease-in-out infinite;
+    }
+
+    .service-card:nth-child(2),
+    .service-card:nth-child(4) {
+      animation-delay: -1.5s;
+    }
+
+    .service-card:hover {
+      border-color: rgba(36, 215, 255, 0.45);
+      box-shadow: 0 24px 64px rgba(36, 215, 255, 0.18);
+    }
+
+    .service-card i {
+      width: 50px;
+      height: 50px;
+      display: grid;
+      place-items: center;
+      margin-bottom: 16px;
+      border-radius: 17px;
+      color: #05101c;
+      font-size: 1.28rem;
+      background: linear-gradient(135deg, var(--cyan), var(--green));
+      box-shadow: 0 0 28px rgba(36, 215, 255, 0.22);
+    }
+
+    .service-card h3 {
+      font-size: 1.04rem;
+      margin-bottom: 8px;
+    }
+
+    .service-card p {
+      color: var(--muted);
+      font-size: 0.92rem;
+      line-height: 1.75;
+    }
+
+    .stats-grid {
+      grid-template-columns: repeat(4, 1fr);
+    }
+
+    .stat-card {
+      padding: 22px 16px;
+      border-radius: 24px;
+      text-align: center;
+      transition: transform 260ms ease, box-shadow 260ms ease;
+    }
+
+    .stat-card strong {
+      display: block;
+      font-size: clamp(2rem, 5vw, 3.1rem);
+      font-weight: 900;
+      color: var(--cyan);
+      text-shadow: 0 0 22px rgba(36, 215, 255, 0.36);
+      direction: ltr;
+    }
+
+    .stat-card span {
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .contact-card {
+      width: min(100%, 760px);
+      margin: 0 auto;
+      padding: clamp(24px, 5vw, 42px);
+      border-radius: 30px;
+      text-align: center;
+    }
+
+    .contact-card h2 {
+      font-size: clamp(1.8rem, 5vw, 2.9rem);
+      font-weight: 900;
+      margin-bottom: 14px;
+    }
+
+    .phone {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      min-height: 56px;
+      padding: 0 22px;
+      margin-bottom: 18px;
+      border-radius: 999px;
+      color: #06101d;
+      background: linear-gradient(135deg, var(--cyan), var(--green));
+      text-decoration: none;
+      font-size: 1.24rem;
+      font-weight: 900;
+      direction: ltr;
+      box-shadow: 0 16px 46px rgba(36, 215, 255, 0.24);
+      transition: transform 260ms ease;
+    }
+
+    .phone:hover {
+      transform: translateY(-4px) scale(1.03);
+    }
+
+    .hours {
+      color: #d8e8f7;
+      line-height: 1.9;
+      font-weight: 700;
+    }
+
+    .closed {
+      margin-top: 8px;
+      color: #ffb1c7;
+      font-size: 0.92rem;
+      font-weight: 800;
+    }
+
+    .reveal {
+      opacity: 0;
+      transform: translateY(32px);
+      transition: opacity 800ms ease, transform 800ms ease;
+    }
+
+    .reveal.active {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .ripple {
+      position: absolute;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.48);
+      transform: scale(0);
+      pointer-events: none;
+      animation: ripple 650ms ease-out;
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    @keyframes drift {
+      to {
+        transform: translate3d(60px, 45px, 0) scale(1.08);
+      }
+    }
+
+    @keyframes particleMove {
+      from {
+        transform: translate3d(0, 100vh, 0) scale(0.7);
+      }
+
+      to {
+        transform: translate3d(var(--x), -15vh, 0) scale(1.15);
+      }
+    }
+
+    @keyframes shine {
+      50% {
+        transform: translateX(55%);
+      }
+
+      100% {
+        transform: translateX(55%);
+      }
+    }
+
+    @keyframes floatLogo {
+      0%, 100% {
+        translate: 0 0;
+      }
+
+      50% {
+        translate: 0 -12px;
+      }
+    }
+
+    @keyframes spinGlow {
+      to {
+        filter: hue-rotate(360deg);
+      }
+    }
+
+    @keyframes revealUp {
+      from {
+        opacity: 0;
+        transform: translateY(22px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes gradientText {
+      to {
+        background-position: 280% center;
+      }
+    }
+
+    @keyframes blink {
+      50% {
+        opacity: 0;
+      }
+    }
+
+    @keyframes pulseGlow {
+      50% {
+        box-shadow: 0 18px 60px rgba(36, 215, 255, 0.42);
+      }
+    }
+
+    @keyframes separatorFlow {
+      from {
+        transform: translateX(140%);
+      }
+
+      to {
+        transform: translateX(-240%);
+      }
+    }
+
+    @keyframes floatCard {
+      0%, 100% {
+        transform: translateY(0);
+      }
+
+      50% {
+        transform: translateY(-7px);
+      }
+    }
+
+    @keyframes ripple {
+      to {
+        transform: scale(4);
+        opacity: 0;
+      }
+    }
+
+    @media (max-width: 920px) {
+      .services-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 560px) {
+      .shell {
+        width: min(100% - 24px, 1160px);
+        padding-top: 14px;
+      }
+
+      .hero {
+        min-height: auto;
+        padding: 18px 0 26px;
+      }
+
+      .hero-card {
+        padding: 28px 16px;
+        border-radius: 26px;
+      }
+
+      .logo-wrap {
+        margin-bottom: 22px;
+      }
+
+      .premium-link,
+      .cta {
+        width: 100%;
+      }
+
+      .services-grid,
+      .stats-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="loader" aria-label="جاري التحميل">
+    <div class="loader-ring"></div>
+  </div>
+
+  <div class="background" id="particles" aria-hidden="true"></div>
+
+  <main class="shell">
+    <section class="hero">
+      <div class="hero-card">
+        <div class="logo-wrap" aria-label="شعار شركة الرواد للكمبيوتر">
+          <img src="WhatsApp Image 2026-05-16 at 10.29.39 AM.jpeg" alt="شعار الرواد للكمبيوتر" />
+        </div>
+
+        <div class="eyebrow">
+          <i class="fa-solid fa-microchip"></i>
+          <span>متخصصون في صيانة اللاب توب والكمبيوتر</span>
+        </div>
+
+        <h1>الرواد للكمبيوتر</h1>
+        <p class="typing" id="typing"></p>
+        <p class="hero-text">
+          وجهتك الاحترافية لخدمات الكمبيوتر، الصيانة، السوفت وير، الشبكات، وملحقات الأجهزة بتجربة سريعة وموثوقة.
+        </p>
+
+        <div class="hero-actions">
+          <a class="cta ripple-target" href="https://wa.me/201008221145" target="_blank" rel="noopener noreferrer">
+            <i class="fa-brands fa-whatsapp"></i>
+            تواصل الآن
+          </a>
+        </div>
+
+        <div class="quick-links" aria-label="روابط التواصل">
+          <a class="premium-link facebook ripple-target" href="https://www.facebook.com/share/14hsqAqNH5Y/?mibextid=wwXIfr" target="_blank" rel="noopener noreferrer">
+            <i class="fa-brands fa-facebook-f"></i>
+            <span>فيسبوك</span>
+          </a>
+
+          <a class="premium-link whatsapp ripple-target" href="https://wa.me/201008221145" target="_blank" rel="noopener noreferrer">
+            <i class="fa-brands fa-whatsapp"></i>
+            <span>واتساب</span>
+          </a>
+
+          <a class="premium-link location ripple-target" href="https://maps.app.goo.gl/ZoV2vnnfEYKawJsw6?g_st=ic" target="_blank" rel="noopener noreferrer">
+            <i class="fa-solid fa-location-dot"></i>
+            <span>الموقع</span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <section class="section reveal" id="services">
+      <div class="section-head">
+        <h2>خدماتنا</h2>
+        <p>حلول تقنية متكاملة بجودة عالية واهتمام بالتفاصيل.</p>
+        <div class="separator"><span></span></div>
+      </div>
+
+      <div class="services-grid">
+        <article class="service-card">
+          <i class="fa-solid fa-screwdriver-wrench"></i>
+          <h3>صيانة الكمبيوتر</h3>
+          <p>تشخيص وإصلاح أعطال الهاردوير واللاب توب والكمبيوتر المكتبي.</p>
+        </article>
+
+        <article class="service-card">
+          <i class="fa-brands fa-windows"></i>
+          <h3>تنصيب ويندوز</h3>
+          <p>تثبيت أنظمة التشغيل والتعريفات والبرامج الأساسية باحترافية.</p>
+        </article>
+
+        <article class="service-card">
+          <i class="fa-solid fa-laptop"></i>
+          <h3>بيع وشراء الأجهزة</h3>
+          <p>بيع وشراء جميع أجهزة الكمبيوتر واللاب توب بحالة موثوقة وأسعار مناسبة.</p>
+        </article>
+
+        <article class="service-card">
+          <i class="fa-solid fa-keyboard"></i>
+          <h3>الملحقات</h3>
+          <p>إكسسوارات وملحقات كمبيوتر مختارة لتجربة استخدام أفضل.</p>
+        </article>
+
+        <article class="service-card">
+          <i class="fa-solid fa-code"></i>
+          <h3>حلول برمجية</h3>
+          <p>حل مشاكل البرامج، الحماية، النسخ الاحتياطي، وتحسين الأداء.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="section reveal">
+      <div class="section-head">
+        <h2>أرقام تهمك</h2>
+        <p>خبرة عملية وخدمة يومية بتواصل مباشر.</p>
+        <div class="separator"><span></span></div>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-card">
+          <strong class="counter" data-target="10">0</strong>
+          <span>سنوات خبرة</span>
+        </div>
+        <div class="stat-card">
+          <strong class="counter" data-target="500">0</strong>
+          <span>عميل وخدمة</span>
+        </div>
+        <div class="stat-card">
+          <strong class="counter" data-target="5">0</strong>
+          <span>مجالات تقنية</span>
+        </div>
+        <div class="stat-card">
+          <strong class="counter" data-target="12">0</strong>
+          <span>ساعة عمل يومياً</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="section reveal" id="contact">
+      <div class="contact-card">
+        <h2>اتصل بنا</h2>
+        <a class="phone ripple-target" href="tel:01008221145">
+          <i class="fa-solid fa-phone"></i>
+          01008221145
+        </a>
+        <p class="hours">مواعيد العمل من الساعة 10 صباحاً حتى الساعة 10 مساءً يومياً</p>
+        <p class="closed">مغلق في أوقات الصلاة ويوم الجمعة</p>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const loader = document.querySelector(".loader");
+    window.addEventListener("load", () => {
+      setTimeout(() => loader.classList.add("hidden"), 500);
+    });
+
+    const particles = document.getElementById("particles");
+    for (let i = 0; i < 34; i += 1) {
+      const particle = document.createElement("span");
+      particle.className = "particle";
+      particle.style.left = `${Math.random() * 100}%`;
+      particle.style.setProperty("--x", `${(Math.random() - 0.5) * 220}px`);
+      particle.style.animationDuration = `${8 + Math.random() * 10}s`;
+      particle.style.animationDelay = `${Math.random() * -12}s`;
+      particle.style.color = i % 3 === 0 ? "var(--green)" : i % 3 === 1 ? "var(--cyan)" : "var(--rose)";
+      particles.appendChild(particle);
+    }
+
+    const typing = document.getElementById("typing");
+    const phrases = [
+      "صيانة احترافية بسرعة ودقة",
+      "سوفت وير، شبكات، وملحقات",
+      "حلول كمبيوتر موثوقة كل يوم"
+    ];
+    let phraseIndex = 0;
+    let charIndex = 0;
+    let deleting = false;
+
+    function typeLoop() {
+      const phrase = phrases[phraseIndex];
+      typing.textContent = phrase.slice(0, charIndex);
+
+      if (!deleting && charIndex < phrase.length) {
+        charIndex += 1;
+        setTimeout(typeLoop, 70);
+        return;
+      }
+
+      if (!deleting && charIndex === phrase.length) {
+        deleting = true;
+        setTimeout(typeLoop, 1300);
+        return;
+      }
+
+      if (deleting && charIndex > 0) {
+        charIndex -= 1;
+        setTimeout(typeLoop, 34);
+        return;
+      }
+
+      deleting = false;
+      phraseIndex = (phraseIndex + 1) % phrases.length;
+      setTimeout(typeLoop, 250);
+    }
+
+    typeLoop();
+
+    const revealObserver = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("active");
+        }
+      });
+    }, { threshold: 0.16 });
+
+    document.querySelectorAll(".reveal").forEach((el) => revealObserver.observe(el));
+
+    const counters = document.querySelectorAll(".counter");
+    const counterObserver = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting || entry.target.dataset.done) return;
+        entry.target.dataset.done = "true";
+        const target = Number(entry.target.dataset.target);
+        let current = 0;
+        const step = Math.max(1, Math.ceil(target / 55));
+        const timer = setInterval(() => {
+          current += step;
+          if (current >= target) {
+            current = target;
+            clearInterval(timer);
+          }
+          entry.target.textContent = `+${current}`;
+        }, 24);
+      });
+    }, { threshold: 0.45 });
+
+    counters.forEach((counter) => counterObserver.observe(counter));
+
+    document.querySelectorAll(".ripple-target").forEach((button) => {
+      button.addEventListener("click", (event) => {
+        const rect = button.getBoundingClientRect();
+        const ripple = document.createElement("span");
+        const size = Math.max(rect.width, rect.height);
+        ripple.className = "ripple";
+        ripple.style.width = `${size}px`;
+        ripple.style.height = `${size}px`;
+        ripple.style.left = `${event.clientX - rect.left - size / 2}px`;
+        ripple.style.top = `${event.clientY - rect.top - size / 2}px`;
+        button.appendChild(ripple);
+        setTimeout(() => ripple.remove(), 650);
+      });
+    });
+  </script>
+</body>
+</html>
